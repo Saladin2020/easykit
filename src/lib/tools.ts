@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** The 19 Easy tools Easy Kit drives, in pipeline order (Easy Ship last: it packages a finished game). */
-export const TOOL_IDS = ["sprite", "portrait", "scene", "tilemap", "dialogue", "npc", "quest", "font", "ui", "sfx", "fx", "music", "anim", "items", "battle", "save", "action", "interior", "ship"] as const;
+/** The 20 Easy tools Easy Kit drives, in pipeline order (Easy Ship last: it packages a finished game). */
+export const TOOL_IDS = ["sprite", "portrait", "scene", "tilemap", "dialogue", "npc", "quest", "font", "ui", "sfx", "fx", "music", "anim", "items", "battle", "save", "action", "interior", "activity", "ship"] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 /** The original twelve: `easykit new` needs all of them. */
 export const CORE_TOOL_IDS = ["sprite", "scene", "tilemap", "dialogue", "quest", "ui", "sfx", "fx", "music", "anim", "items", "save"] as const satisfies readonly ToolId[];
@@ -47,6 +47,7 @@ export const TOOLS: Record<ToolId, ToolSpec> = {
   battle: { id: "battle", pkg: "easybattle", name: "Easy Battle", env: "EASYBATTLE", role: "turn-based field encounters with the player as hero", ports: { serve: 8938, mcp: 8939, vite: 5193 }, cli: true, aliases: ["easy-new/easybattle"], optional: true },
   action: { id: "action", pkg: "easyaction", name: "Easy Action", env: "EASYACTION", role: "side-view jump / climb physics + real-time action combat on Easy Battle stats", ports: { serve: 8988, mcp: 8989, vite: 5198 }, cli: true, aliases: ["easy-new/easyaction"], optional: true },
   interior: { id: "interior", pkg: "easyinterior", name: "Easy Interior", env: "EASYINTERIOR", role: "procedural walk-in interiors from a room type and seed", ports: { serve: 8998, mcp: 8999, vite: 5199 }, cli: true, optional: true },
+  activity: { id: "activity", pkg: "easyactivity", name: "Easy Activity", env: "EASYACTIVITY", role: "farming, fishing, bus / songthaew stops, boat trips, foraging, kites (Pixi runtime)", ports: { serve: 9008, mcp: 9009, vite: 5200 }, cli: true, aliases: ["easy-new/easyactivity"], optional: true },
   ship: { id: "ship", pkg: "easyship", name: "Easy Ship", env: "EASYSHIP", role: "release builds: web / Windows / Linux / Android zips (easykit ship)", ports: { serve: 8978, mcp: 8979, vite: 5197 }, cli: true, aliases: ["easy-new/easyship"], optional: true },
 };
 

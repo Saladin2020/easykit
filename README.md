@@ -307,3 +307,12 @@ scene ids; `systems.interiors.doors` can name a building part, scene, seed, hour
 and item shop. If `doors` is omitted, games use Easy Interior's building catalog
 (also stamped as `interior` on Easy Scene building parts). `easy doctor` lists
 Easy Interior when it is installed beside the other tools.
+
+## Activities (DSK-11 / Easy Activity)
+
+Optional tool `activity` (Easy Activity, `EASYACTIVITY_HOME`): farming with growth
+stages and seasons, cast/bite/reel fishing by place, time and weather, bus and
+songthaew stops with rides between towns, boat trips out to sea, foraging and kites.
+Doctor lists it as the 20th tool. A game keeps its own `.easyactivity.json` (plots,
+spots, stops) and runs `easyactivity export --out <game>/activity` for the PixiJS v8
+runtime; harvests and catches land in Easy Items.
