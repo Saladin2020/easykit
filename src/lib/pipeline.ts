@@ -164,6 +164,7 @@ export const STEP_TITLES: Record<ToolId, string> = {
   battle: "paddy-field encounters + party",
   action: "jump / climb levels + real-time skirmishes",
   interior: "walk-in rooms from a type and seed",
+  activity: "farming, fishing, stops and boat trips (Pixi runtime)",
   ship: "release builds (easykit ship)",
   scene: "title backdrop from a side-view scene",
   tilemap: "village map with the generated cast",
@@ -389,6 +390,14 @@ export const STEPS: Record<ToolId, StepFn> = {
       notes.push("generated interiors into the Easy Scene workspace (catalog doors apply when systems.interiors.doors is omitted)");
     }
     return [".easy/interior"];
+  },
+
+  async activity(c, notes) {
+    // Easy Activity is driven per game (its document lists that game's plots, spots and stops);
+    // the build only reports whether it is available. Export with `easyactivity export --out <game>/activity`.
+    if (!c.tools.activity?.home) notes.push("Easy Activity is not installed — farming / fishing / transit stay off");
+    else notes.push("Easy Activity available: write an .easyactivity.json for the game and run `easyactivity export` for the Pixi runtime");
+    return [];
   },
 
   async ship() {

@@ -1,5 +1,5 @@
 /**
- * game.easy.json — one project manifest for all 19 Easy tools.
+ * game.easy.json — one project manifest for all 20 Easy tools.
  *
  * The manifest says *what* the game is (title, engine, font) and which content each tool contributes, by id:
  * the tilemap, the title scene, the cast (Easy Sprite), portraits, NPC schedules, the dialogue, the quest, the item
