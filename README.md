@@ -316,3 +316,12 @@ songthaew stops with rides between towns, boat trips out to sea, foraging and ki
 Doctor lists it as the 20th tool. A game keeps its own `.easyactivity.json` (plots,
 spots, stops) and runs `easyactivity export --out <game>/activity` for the PixiJS v8
 runtime; harvests and catches land in Easy Items.
+
+## Jobs (DSK-12 / Easy Job)
+
+Optional tool `job` (Easy Job, `EASYJOB_HOME`): profession sim on one shared core —
+shifts on the game clock, a task loop of short minigames, wages, skill XP and rank-ups,
+Easy NPC villagers as customers. Six sample jobs: songthaew driver (Easy Activity route),
+halal stall seller, clinic nurse, teacher, hotel staff (Easy Interior rooms) and fisher
+(Easy Activity boat trip). Doctor lists it as the 21st tool. A game keeps its own
+`.easyjob.json` and runs `easyjob export --out <game>/job` for the PixiJS v8 runtime.

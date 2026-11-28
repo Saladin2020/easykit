@@ -45,16 +45,16 @@ describe("kit MCP tools (no proxy)", () => {
     for (const t of tools) expect(t.inputSchema.type).toBe("object");
   });
 
-  it("list_tools describes all 20 tools with a namespace prefix", async () => {
+  it("list_tools describes all 21 tools with a namespace prefix", async () => {
     const r = (await ctx.call("list_tools")).json();
-    expect(r.tools).toHaveLength(20);
+    expect(r.tools).toHaveLength(21);
     expect(r.tools.map((t: { prefix: string }) => t.prefix)).toContain(`save${SEP}`);
     expect(r.kit.ports.mcp).toBe(8909);
   });
 
   it("doctor and status answer without siblings", async () => {
     const d = (await ctx.call("doctor")).json();
-    expect(d.tools).toHaveLength(20);
+    expect(d.tools).toHaveLength(21);
     const s = (await ctx.call("status")).json();
     expect(s.proxy).toEqual([]);
     expect(s.projects).toBeNull();

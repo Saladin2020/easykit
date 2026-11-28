@@ -38,6 +38,7 @@ export const STEP_DEPS: Record<ToolId, ToolId[]> = {
   action: ["battle"],
   interior: ["scene"],
   activity: ["items"],
+  job: ["items", "npc", "activity"],
   ship: [],
 };
 
@@ -62,6 +63,7 @@ const STEP_INPUTS: Record<ToolId, Array<keyof Template>> = {
   action: ["action", "systems", "battle"],
   interior: ["scene"],
   activity: ["items"],
+  job: ["items"],
   ship: [],
 };
 
