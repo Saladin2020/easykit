@@ -95,9 +95,29 @@ export async function startGame(PIXI, mount) {
     c.position.set(Math.round(o.x ?? 0), Math.round((o.y ?? 0) - f.baseline));
     c.__raw = "";
     c.__pixel = id;
+    /** Measured fit (DSK-10): o.maxW wraps Thai at word breaks, o.maxLines caps rows and ellipsizes the last one. */
+    const fitLine = (line, w) => {
+      if (ef.ellipsize) return ef.ellipsize(line, id, w);
+      if (ef.measure(ef.shape(line), id) <= w) return ef.shape(line);
+      const g = [...new Intl.Segmenter("th", { granularity: "grapheme" }).segment(line)].map((x) => x.segment);
+      while (g.length && ef.measure(ef.shape(g.join("") + "..."), id) > w) g.pop();
+      return ef.shape(g.join("") + "...");
+    };
+    c.lines = 1;
     c.setText = (s) => {
       c.__raw = s;
-      const shaped = o.wrap ? ef.wrap(s, id, o.wrap) : ef.shape(s);
+      const maxW = o.maxW ?? o.wrap;
+      let shaped;
+      if (maxW && s) {
+        const maxLines = o.maxLines ?? (o.wrap ? 99 : 1);
+        let rows = ef.wrap(s, id, maxW).split("\n");
+        if (rows.length > maxLines) {
+          const rest = ef.wrap(s, id, maxW).split("\n").slice(maxLines - 1).join(" ");
+          rows = [...rows.slice(0, maxLines - 1), fitLine(rest, maxW)];
+        }
+        shaped = rows.join("\n");
+      } else shaped = ef.shape(s);
+      c.lines = shaped ? shaped.split("\n").length : 1;
       shadow.text = shaped;
       t.text = shaped;
     };
@@ -110,17 +130,31 @@ export async function startGame(PIXI, mount) {
   const coinIcon = ui.icon("coin");
   coinIcon.position.set(W - 92, 9);
   const coinText = ftext("", { x: W - 12, y: 21, size: 10, align: "right" });
-  const questPanel = ui.panel({ x: W - 186, y: 32, w: 180, h: ef ? 38 : 34 });
-  const questTitle = ftext("", { x: W - 178, y: ef ? 44 : 45, size: 9, title: true });
-  const questText = ftext("", { x: W - 178, y: ef ? 60 : 59, size: 8 });
-  const prompt = ftext("", { x: W / 2, y: 214, size: 10, align: "center" });
-  const toast = ftext("", { x: W / 2, y: 124, size: 11, align: "center" });
+  let questPanel = ui.panel({ x: W - 186, y: 32, w: 180, h: ef ? 38 : 34 });
+  const questTitle = ftext("", { x: W - 178, y: ef ? 44 : 45, size: 9, title: true, maxW: 164 });
+  const questText = ftext("", { x: W - 178, y: ef ? 60 : 59, size: 8, maxW: 164, maxLines: 2 });
+  const prompt = ftext("", { x: W / 2, y: 214, size: 10, align: "center", maxW: W - 24 });
+  const toast = ftext("", { x: W / 2, y: 124, size: 11, align: "center", maxW: W - 60, maxLines: 2 });
   const clockText = ftext("", { x: 8, y: 18, size: 10 });
   clockText.visible = !!npcRt;
   hudLayer.addChild(coinPanel, coinIcon, coinText, questPanel, questTitle, questText, prompt, toast, clockText);
   let toastLeft = 0;
   const setText = (t, s) => (t.setText ? t.setText(s) : (t.text = s));
   const getText = (t) => t.__raw ?? (t.children?.length ? t.children[t.children.length - 1].text : t.text) ?? "";
+  /** Grow the quest panel to the wrapped rows so text never runs past its frame (DSK-10). */
+  function fitQuestPanel() {
+    if (!ef) return;
+    const f = ef.fonts[questText.__pixel] ?? {};
+    const extra = Math.max(0, (questText.lines ?? 1) - 1) * (f.bitmap?.lineHeight ?? f.line ?? 12);
+    const h = 38 + extra;
+    if (questPanel.__h === h) return;
+    questPanel.__h = h;
+    const i = hudLayer.getChildIndex(questPanel);
+    const np = ui.panel({ x: W - 186, y: 32, w: 180, h });
+    hudLayer.removeChildAt(i);
+    hudLayer.addChildAt(np, i);
+    questPanel = np;
+  }
   function showToast(s, secs = 2.2) { setText(toast, s); toastLeft = secs; }
 
   function questLines() {
@@ -139,6 +173,7 @@ export async function startGame(PIXI, mount) {
     const [a, b] = questLines();
     setText(questTitle, a);
     setText(questText, b);
+    fitQuestPanel();
   }
   function refreshPrompt() {
     if (state.mode !== "play" || !state.near) return setText(prompt, "");
